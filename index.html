@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRRR — Ethereum’s money printer, live</title>
+<meta name="description" content="Watch USDC and USDT get printed, burned and moved between chains on Ethereum, in 3D, from real on-chain events.">
+<meta name="theme-color" content="#05070f">
+<meta property="og:title" content="BRRR — Ethereum’s money printer, live">
+<meta property="og:description" content="A 3D machine room running on real USDC and USDT prints and burns.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://beautyofhelin.github.io/brrr/">
+<meta property="og:image" content="https://beautyofhelin.github.io/brrr/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A 3D machine room where a press prints digital dollars and a furnace burns them.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://beautyofhelin.github.io/brrr/social.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="vendor/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="vendor/three/three.module.js">
+<link rel="modulepreload" href="vendor/three/three.core.js">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<main>
+<section id="stage" aria-label="The money machine room">
+  <canvas id="gl" role="img" aria-label="A 3D room with a printing press, a furnace and a bridge portal. Stacks of banknotes show digital dollars being printed, burned and moved on Ethereum. The same numbers and events are listed as text on this page."></canvas>
+
+  <header id="top">
+    <h1><span>BRRR</span> <small>Ethereum’s money printer, live</small></h1>
+    <p id="status" data-kind="wait">Reading Ethereum…</p>
+  </header>
+
+  <div id="score">
+    <p class="key"><span id="k-print">Printed, last 24 hours</span> <b id="clock"></b></p>
+    <p id="n-print" class="huge">···</p>
+    <p class="unit">digital dollars · USDC + USDT</p>
+    <dl class="chips">
+      <div data-kind="burn"><dt>Burned</dt><dd id="n-burn">···</dd></div>
+      <div data-kind="in"><dt>Arrived</dt><dd id="n-in">···</dd></div>
+      <div data-kind="out"><dt>Left</dt><dd id="n-out">···</dd></div>
+    </dl>
+  </div>
+
+  <div id="dock">
+    <button id="ticker" type="button" disabled>
+      <span id="say" aria-live="polite">Warming up the press…</span>
+      <small id="say-meta"></small>
+    </button>
+    <form id="finder" hidden role="search">
+      <label for="q" class="sr">Block number or transaction hash</label>
+      <input id="q" autocomplete="off" spellcheck="false" placeholder="Block number or transaction hash">
+      <button class="btn main">Find</button>
+    </form>
+    <nav aria-label="Controls">
+      <button id="replay" type="button" class="btn main">Replay the day</button>
+      <button id="big" type="button" class="btn">Biggest</button>
+      <button id="find" type="button" class="btn">Find</button>
+      <button id="share" type="button" class="btn">Share</button>
+      <button id="photo" type="button" class="btn only3d">Photo</button>
+      <button id="sound" type="button" class="btn only3d" aria-pressed="false">Sound off</button>
+    </nav>
+    <a class="more" href="#about">What am I looking at? ↓</a>
+  </div>
+
+  <aside id="card" hidden aria-labelledby="card-title">
+    <button id="card-close" type="button" aria-label="Close">×</button>
+    <h2 id="card-title"></h2>
+    <div id="card-body"></div>
+  </aside>
+</section>
+
+<div class="below">
+  <section id="about">
+    <h2>What you’re looking at</h2>
+    <p class="intro">USDC and USDT are tokens meant to be worth one dollar each. Two companies make them: Circle and Tether. Every time they create or destroy some on Ethereum, it shows up on the chain. This room is that, as it happens.</p>
+    <div class="cards">
+      <article data-kind="print"><h3>The press</h3><p><b>Printed.</b> New tokens were created. Tether often prints into its own treasury first, so not all of it is out in the world yet.</p></article>
+      <article data-kind="burn"><h3>The furnace</h3><p><b>Burned.</b> Tokens were destroyed for good, normally because someone swapped them back for dollars.</p></article>
+      <article data-kind="in"><h3>The bridge</h3><p><b>Arrived / Left.</b> USDC changing chains through Circle’s own contracts. Looks like printing, isn’t new money.</p></article>
+      <article data-kind="freeze"><h3>Ice blocks</h3><p><b>Frozen.</b> Yes, they can do that. The company blocks an address from moving its tokens.</p></article>
+    </div>
+    <p class="intro">“Printed” and “burned” are gross amounts. An issuer can print and burn through its own accounts, so for supply what matters is the net change: everything added minus everything removed.</p>
+    <p class="intro">Tap a banknote, a machine or a tower. Drag to look around. The towers at the back are the last 24 hours, one hour each.</p>
+  </section>
+
+  <section>
+    <h2 id="list-title">Biggest moves, last 24 hours</h2>
+    <p id="net" class="intro"></p>
+    <p id="freezes" class="fine"></p>
+    <ol id="list"></ol>
+  </section>
+
+  <section>
+    <h2>Don’t trust the animation, check the math</h2>
+    <p class="intro">Start with how many tokens existed, add what was printed and what arrived, take away what was burned and what left. You should land exactly on how many exist now, down to the sixth decimal.</p>
+    <p><button id="check" type="button" class="btn main">Check again</button></p>
+    <div id="math" aria-live="polite"><p>Runs when the data is in.</p></div>
+  </section>
+
+  <section>
+    <h2>Look something up</h2>
+    <form id="finder2" role="search">
+      <label for="q2" class="sr">Block number or transaction hash</label>
+      <input id="q2" autocomplete="off" spellcheck="false" placeholder="Block number or transaction hash">
+      <button class="btn main">Find</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Good to know</h2>
+    <ul class="plain">
+      <li>Only USDC and USDT, only on Ethereum. Other stablecoins and other chains aren’t here.</li>
+      <li>Amounts are token amounts. “Digital dollars” means the tokens aim at $1; no market price is used.</li>
+      <li>The chain shows tokens being created, not the money in the bank behind them.</li>
+      <li>“Printed” means created on Ethereum outside Circle’s bridge contracts. A company can also move its own stock between chains, and the chain can’t tell that apart.</li>
+      <li>Banknotes are a picture of size, not one per dollar, and bigger amounts are squeezed so small ones stay visible.</li>
+      <li>The newest few blocks can still be reorganised. The page re-reads them and corrects itself.</li>
+      <li>Data comes straight from public Ethereum nodes (PublicNode first, then Tenderly, MEV Blocker, Flashbots or dRPC). No key, no tracking, no server of its own.</li>
+    </ul>
+    <p class="fine">Not affiliated with Circle, Tether or the Ethereum Foundation. Not financial advice. Made by <a href="https://x.com/beautyofhelin" rel="noopener" target="_blank">@beautyofhelin</a> · <a href="https://github.com/beautyofhelin/brrr" rel="noopener" target="_blank">code</a></p>
+  </section>
+</div>
+</main>
+<p id="toast" role="status"></p>
+<noscript><p class="noscript">This page needs JavaScript to read Ethereum.</p></noscript>
+</body>
+</html>
