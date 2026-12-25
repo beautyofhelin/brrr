@@ -492,12 +492,12 @@ export function createScene(canvas, { reduced = false, quality = 'auto', onDegra
       signs.press.sprite.position.y = 8.3;
       // The side machines are turned inwards here, so their signs step outwards to stay off the press.
       const nudge = (sign, group, y, out) => sign.sprite.position.copy(out.applyAxisAngle(V(0, 1, 0), -group.rotation.y).divideScalar(group.scale.x)).add(V(0, y, 0));
-      nudge(signs.furnace, furnace, 8, V(0.6, 0.2, -0.5));
-      nudge(signs.portal, portal, 6.7, V(-0.4, -0.6, -1));
+      nudge(signs.furnace, furnace, 8, V(0.5, 0.2, -0.5));
+      nudge(signs.portal, portal, 6.7, V(-0.55, -0.6, -1));
     }
     for (const s of Object.values(signs)) s.sprite.scale.set(5.6, 2.03, 1);
     // Its two totals make the widest line; a little smaller, it clears both the screen edge and the press on a phone.
-    if (!wide) signs.portal.sprite.scale.multiplyScalar(0.84);
+    if (!wide) signs.portal.sprite.scale.multiplyScalar(0.8);
     scene.updateMatrixWorld(true);
     if (changed) {
       const keep = slotMove.map((m, s) => m).filter(Boolean);
@@ -543,18 +543,20 @@ export function createScene(canvas, { reduced = false, quality = 'auto', onDegra
   function aim(time) {
     let d = view.dist * zoom, az = userAz, el = view.baseElev + userEl;
     const tgt = view.target.clone();
-    if (!reduced) { az += Math.sin(time * 0.11) * 0.09; el += Math.sin(time * 0.073) * 0.02; }
+    // A phone has no spare width, so there the camera barely sways and never leans towards a big event.
+    const roomy = layout === 'wide';
+    if (!reduced) { az += Math.sin(time * 0.11) * (roomy ? 0.09 : 0.015); el += Math.sin(time * 0.073) * 0.02; }
     if (intro) {
       const k = ease(clamp((performance.now() - intro.start) / intro.dur, 0, 1));
       const near = layout === 'wide' ? 0.52 : 0.74;
       d = THREE.MathUtils.lerp(d * near, d, k); az += (1 - k) * (layout === 'wide' ? -0.55 : -0.3); el = THREE.MathUtils.lerp(layout === 'wide' ? 0.12 : 0.24, el, k);
-      for (const s of Object.values(signs)) s.sprite.material.opacity = clamp((k - 0.55) * 2.4, 0, 1);
+      for (const s of Object.values(signs)) s.sprite.material.opacity = layout === 'wide' ? clamp((k - 0.55) * 2.4, 0, 1) : clamp((k - 0.9) * 10, 0, 1);
       tgt.lerp(V(press.position.x, 3.2, press.position.z + 1), 1 - k);
       if (k >= 1) { intro = null; for (const s of Object.values(signs)) s.sprite.material.opacity = 1; }
     }
-    if (punch > 0 && !intro) { d *= 1 - punch * 0.07; tgt.lerp(punchAt, punch * 0.14); }
+    if (punch > 0 && !intro && roomy) { d *= 1 - punch * 0.07; tgt.lerp(punchAt, punch * 0.14); }
     camera.position.set(tgt.x + d * Math.sin(az) * Math.cos(el), tgt.y + d * Math.sin(el), tgt.z + d * Math.cos(az) * Math.cos(el));
-    if (shake > 0) camera.position.add(V(spread(), spread(), spread()).multiplyScalar(shake * 0.35));
+    if (shake > 0) camera.position.add(V(spread(), spread(), spread()).multiplyScalar(shake * (roomy ? 0.35 : 0.08)));
     camera.lookAt(tgt);
   }
 
